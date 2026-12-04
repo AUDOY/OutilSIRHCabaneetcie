@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5D46">
+<title>Mon espace – Fungy Family</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0EB;--surface:#FFFFFF;--surface2:#E2E8E1;--ink:#1B2620;--muted:#58665D;--line:#C9D2CA;
+  --pine:#2F5D46;--pine-ink:#FFFFFF;--pine-soft:#D5E5DA;--amber:#7D520A;--amber-soft:#F5E6C6;--red:#A3271D;--red-soft:#F6D8D3;--blue:#2B4C6B;--blue-soft:#DAE4EE;
+  --t1b:#D9EADF;--t1f:#24513B;--t2b:#F4E2BF;--t2f:#6E4708;--t3b:#D8E3EF;--t3f:#24435F;--t4b:#E8DAF0;--t4f:#55306A;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#121815;--surface:#1B231E;--surface2:#252F29;--ink:#E5ECE7;--muted:#9AA89F;--line:#33403A;
+  --pine:#72B38F;--pine-ink:#0C1811;--pine-soft:#213629;--amber:#E6B65F;--amber-soft:#3A2D15;--red:#F08B7F;--red-soft:#3D201C;--blue:#93B8DA;--blue-soft:#1D2B39;
+  --t1b:#203A2B;--t1f:#A9D9BC;--t2b:#3D2F14;--t2f:#EDC783;--t3b:#1E2E3E;--t3f:#A9C6E2;--t4b:#33243C;--t4f:#D5B6E6;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.45;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:12px 16px}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px}.brand small{font-weight:400;color:var(--muted);font-size:14px}
+header .sp{flex:1}
+main{max-width:640px;margin:0 auto;padding:16px 16px 90px}
+h1{font-size:24px;margin:4px 0 4px}h2{font-size:19px;margin:22px 0 10px}
+p{margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:48px}
+textarea{min-height:80px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;min-height:48px;text-decoration:none;font-weight:700}
+.btn.primary{background:var(--pine);border-color:var(--pine);color:var(--pine-ink)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.link{border:none;background:none;padding:6px 8px;min-height:0;color:var(--muted);font-weight:400;text-decoration:underline}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.notice{border-radius:12px;padding:12px 14px;margin:10px 0}
+.notice.crit{background:var(--red-soft);color:var(--red)}.notice.ok{background:var(--pine-soft);color:var(--pine)}.notice.info{background:var(--blue-soft);color:var(--blue)}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;background:var(--surface2)}
+.chip.ok{background:var(--pine-soft);color:var(--pine)}.chip.crit{background:var(--red-soft);color:var(--red)}.chip.warn{background:var(--amber-soft);color:var(--amber)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+.tabs button{flex:1;border:none;background:none;padding:12px 4px 14px;font-size:15px;color:var(--muted);cursor:pointer;border-top:3px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--pine);font-weight:700;border-top-color:var(--pine)}
+.day{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:none}
+.day .d{width:92px;flex:none}.day .d b{display:block}.day.today .d b{color:var(--pine)}
+.pchip{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;font-size:15px}
+.tc1{background:var(--t1b);color:var(--t1f)}.tc2{background:var(--t2b);color:var(--t2f)}.tc3{background:var(--t3b);color:var(--t3f)}.tc4{background:var(--t4b);color:var(--t4f)}
+.rep{background:var(--surface2);color:var(--muted)}.abs{background:var(--blue-soft);color:var(--blue)}
+.dem{padding:12px 0;border-bottom:1px solid var(--line)}.dem:last-child{border-bottom:none}
+.dem .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
+.stat{background:var(--surface2);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}
+.code{letter-spacing:.4em;font-size:22px;text-align:center}
+.center{min-height:70vh;display:flex;align-items:center;justify-content:center}
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header><div class="brand">🍄 Mon espace <small>Fungy Family</small></div><span class="sp"></span><span id="hdr"></span></header>
+<main id="app"><p class="muted">Chargement…</p></main>
+<nav class="tabs" id="tabs" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://imshktitkfqtszpuwcwf.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imltc2hrdGl0a2ZxdHN6cHV3Y3dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5OTQ1NTksImV4cCI6MjEwNjU3MDU1OX0.MqaqZaoTxsImFAsGPeiPBR2GwQKuC23-MH_cb4PkH0Q";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+
+const MOTIFS={cp:"Congés payés",rtt:"RTT",css:"Congé sans solde",evenementiel:"Congé évènementiel (mariage, naissance, décès…)",enfant_malade:"Enfant malade de moins de 16 ans",
+  aaj_ss:"Absence autorisée et justifiée (sans solde)",aa_ss:"Absence autorisée (sans solde)",aaj_cp:"Absence autorisée et justifiée (CP)",maladie:"Arrêt maladie",
+  paternite:"Congé paternité",naissance:"Congé de naissance",mariage:"Mariage ou PACS",deces_famille:"Décès d’un membre de la famille",recup_nuit:"Récupération travail de nuit",repos:"Repos",parental:"Congé parental"};
+const STATUS={attente:["En attente","warn"],validee:["Acceptée","ok"],refusee:["Refusée","crit"],annulee:["Annulée",""]};
+const TPLC={M:1,A:2,J:3,N:4};
+const JL=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],JC=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dKey=d=>{d=new Date(d);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+const parseDay=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d);};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+const weekStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;};
+const frDate=k=>{const d=parseDay(k);return d.getDate()+" "+MOIS[d.getMonth()]+" "+d.getFullYear();};
+const shortDate=k=>{const d=parseDay(k);return JC[d.getDay()]+" "+d.getDate()+"/"+pad(d.getMonth()+1);};
+const nbDays=(a,b)=>Math.round((parseDay(b)-parseDay(a))/864e5)+1;
+
+const S={token:null,me:null,tab:"planning",week:weekStart(new Date()),msg:null,busy:false,cancelAsk:null};
+try{S.token=localStorage.getItem("ffs-token");}catch(e){}
+
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error)throw error;return data;}
+async function load(){
+  if(!S.token){render();return;}
+  try{const r=await rpc("emp_me",{p_token:S.token});
+    if(r&&r.error==="session"){logout(true);return;}
+    S.me=r;}catch(e){S.msg={k:"crit",t:"Connexion impossible. Vérifiez votre réseau et réessayez."};}
+  render();
+}
+function logout(expired){if(S.token)rpc("emp_logout",{p_token:S.token}).catch(()=>{});S.token=null;S.me=null;try{localStorage.removeItem("ffs-token");}catch(e){}
+  S.msg=expired?{k:"info",t:"Votre session a expiré. Reconnectez-vous."}:null;render();}
+
+function render(){
+  const app=$("#app"),tabs=$("#tabs");
+  if(!S.token||!S.me){tabs.hidden=true;$("#hdr").innerHTML="";app.innerHTML=loginHtml();return;}
+  $("#hdr").innerHTML=`<button class="btn link" data-a="logout">Se déconnecter</button>`;
+  tabs.hidden=false;
+  const T=[["planning","Planning"],["demandes","Mes demandes"],["nouvelle","Demander"]];
+  tabs.innerHTML=T.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-a="tab" data-v="${k}">${l}</button>`).join("");
+  const e=S.me.emp||{};
+  let body=`<h1>Bonjour ${esc(e.prenom||"")}</h1><p class="muted small">${esc(e.equipe||"")}</p>`;
+  if(S.msg)body+=`<div class="notice ${S.msg.k}" role="status">${esc(S.msg.t)}</div>`;
+  body+=S.tab==="planning"?planningHtml():S.tab==="demandes"?demandesHtml():formHtml();
+  app.innerHTML=body;
+}
+
+function loginHtml(){
+  return `<div class="center"><div class="panel" style="width:100%;max-width:420px">
+    <h1>Connexion</h1><p class="muted">Utilisez votre matricule et le code à 6 chiffres qui vous sert à pointer.</p>
+    ${S.msg?`<div class="notice ${S.msg.k}" role="alert">${esc(S.msg.t)}</div>`:""}
+    <form id="loginForm">
+      <label for="mat">Matricule</label><input id="mat" autocomplete="username" autocapitalize="characters" required>
+      <label for="code">Code personnel</label><input id="code" class="code" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required>
+      <p style="margin-top:16px"><button class="btn primary full" ${S.busy?"disabled":""}>${S.busy?"Connexion…":"Se connecter"}</button></p>
+    </form>
+    <p class="small muted">Code oublié ? Demandez au service RH.</p></div></div>`;
+}
+
+function cellHtml(v){
+  if(!v||!v.t||v.t==="0")return `<span class="muted">Non planifié</span>`;
+  if(v.t==="w")return `<span class="pchip tc${TPLC[v.c]||3}">${v.c?esc(v.c)+" · ":""}${esc(v.s)} – ${esc(v.e)}</span>${v.p?` <span class="small muted">pause ${v.p} min</span>`:""}`;
+  if(v.t==="r")return `<span class="pchip rep">Repos</span>`;
+  if(v.t==="a")return `<span class="pchip abs">${esc(MOTIFS[v.cat]||"Absence")}</span>`;
+  if(v.t==="j")return `<span class="pchip tc3">${v.v===0.5?"Demi-journée":"Journée"}</span>`;
+  return "";
+}
+function planningHtml(){
+  const pl=new Map((S.me.plannings||[]).map(p=>[p.week,p.cells||{}]));
+  const wk=dKey(S.week),cells=pl.get(wk),today=dKey(new Date());
+  const we=addDays(S.week,6);
+  let h=`<div class="panel"><div class="weeknav"><button class="btn" data-a="wk" data-d="-7" aria-label="Semaine précédente">‹</button>
+    <div style="text-align:center"><b>Semaine du ${S.week.getDate()} ${S.week.getMonth()!==we.getMonth()?MOIS[S.week.getMonth()]:""} au ${we.getDate()} ${MOIS[we.getMonth()]}</b>
+    ${wk!==dKey(weekStart(new Date()))?`<br><button class="btn link" data-a="wk" data-d="0">Revenir à cette semaine</button>`:""}</div>
+    <button class="btn" data-a="wk" data-d="7" aria-label="Semaine suivante">›</button></div>`;
+  if(!cells)h+=`<p class="muted" style="margin:12px 0 4px">Le planning de cette semaine n’est pas encore publié.</p>`;
+  else for(let i=0;i<7;i++){const k=dKey(addDays(S.week,i)),d=parseDay(k);
+    h+=`<div class="day${k===today?" today":""}"><div class="d"><b>${JL[d.getDay()]}</b><span class="small muted">${d.getDate()} ${MOIS[d.getMonth()].slice(0,4)}.</span></div><div>${cellHtml(cells[k])}</div></div>`;}
+  h+=`</div>`;
+  h+=cpHtml();
+  return h;
+}
+function cpHtml(){
+  const e=S.me.emp||{},cp=e.cp;if(!cp||cp.droits==null)return "";
+  const debut=cp.debut||"",taken=(S.me.absences||[]).filter(a=>(a.cat==="cp"||a.cat==="aaj_cp")&&dKey(a.ts)>=debut).length;
+  const pend=(S.me.demandes||[]).filter(d=>d.status==="attente"&&d.cat==="cp").reduce((n,d)=>n+nbDays(d.from,d.to),0);
+  const solde=+cp.droits-taken;
+  return `<div class="panel"><b>Congés payés</b><p class="small muted">Période commencée le ${esc(frDate(debut))}</p>
+    <div class="stats"><div class="stat"><b>${+cp.droits}</b><span class="small">droits</span></div><div class="stat"><b>${taken}</b><span class="small">pris</span></div><div class="stat"><b>${solde}</b><span class="small">restants</span></div></div>
+    ${pend?`<p class="small muted">${pend} jour(s) demandé(s) en attente de réponse.</p>`:""}
+    <p class="small muted">Solde indicatif. Le décompte officiel figure sur votre bulletin de paie.</p></div>`;
+}
+
+function demandesHtml(){
+  const L=(S.me.demandes||[]);
+  if(!L.length)return `<div class="panel"><p>Vous n’avez fait aucune demande.</p><button class="btn primary" data-a="tab" data-v="nouvelle">Faire une demande</button></div>`;
+  return `<div class="panel">${L.map(d=>{const [lab,cls]=STATUS[d.status]||[d.status,""];const n=nbDays(d.from,d.to);
+    return `<div class="dem"><div class="top"><div><b>${esc(MOTIFS[d.cat]||d.cat)}</b><br>
+      <span>${d.from===d.to?"Le "+esc(shortDate(d.from)):"Du "+esc(shortDate(d.from))+" au "+esc(shortDate(d.to))}</span> <span class="small muted">(${n} jour${n>1?"s":""})</span></div>
+      <span class="chip ${cls}">${esc(lab)}</span></div>
+      ${d.motif?`<p class="small muted" style="margin:6px 0 0">Votre message : ${esc(d.motif)}</p>`:""}
+      ${d.reponse?`<p class="small" style="margin:6px 0 0"><b>Réponse :</b> ${esc(d.reponse)}</p>`:""}
+      ${d.status==="attente"?(S.cancelAsk===d.id?`<div class="row" style="margin-top:10px"><button class="btn danger" data-a="cancelGo" data-id="${esc(d.id)}">Confirmer l’annulation</button><button class="btn" data-a="cancelAsk" data-id="">Garder</button></div>`
+        :`<p style="margin:8px 0 0"><button class="btn" data-a="cancelAsk" data-id="${esc(d.id)}">Annuler la demande</button></p>`):""}
+    </div>`;}).join("")}</div>`;
+}
+
+function formHtml(){
+  const ms=(S.me.settings&&S.me.settings.motifsSalaries)||Object.keys(MOTIFS);
+  const t=dKey(new Date());
+  return `<div class="panel"><h2 style="margin-top:0">Demander une absence</h2>
+    <form id="demForm">
+      <label for="f_cat">Motif</label><select id="f_cat" required><option value="">Choisissez…</option>${ms.map(c=>`<option value="${esc(c)}">${esc(MOTIFS[c]||c)}</option>`).join("")}</select>
+      <div class="row"><div><label for="f_from">Du</label><input id="f_from" type="date" min="${dKey(addDays(new Date(),-31))}" value="" required></div>
+      <div><label for="f_to">Au (inclus)</label><input id="f_to" type="date" min="${dKey(addDays(new Date(),-31))}"></div></div>
+      <label for="f_msg">Message pour votre responsable <span class="muted small">(facultatif)</span></label><textarea id="f_msg" maxlength="300"></textarea>
+      <p style="margin-top:16px"><button class="btn primary full" ${S.busy?"disabled":""}>${S.busy?"Envoi…":"Envoyer la demande"}</button></p>
+    </form><p class="small muted">Votre responsable et le service RH reçoivent la demande. Vous verrez leur réponse dans « Mes demandes ».</p></div>`;
+}
+
+const ERR={bad_credentials:"Matricule ou code incorrect.",locked:"Trop d’essais. Réessayez dans 15 minutes.",motif:"Ce motif n’est pas disponible.",
+  dates:"Dates non valides : la fin doit suivre le début, 2 mois maximum, et pas plus d’un mois dans le passé.",trop:"Vous avez déjà 10 demandes en attente.",session:"Votre session a expiré."};
+
+document.addEventListener("submit",async ev=>{ev.preventDefault();if(S.busy)return;
+  if(ev.target.id==="loginForm"){const m=$("#mat").value.trim().toUpperCase(),c=$("#code").value.trim();S.busy=true;S.msg=null;render();
+    try{const r=await rpc("emp_login",{p_matricule:m,p_code:c});
+      if(r.error){S.msg={k:"crit",t:ERR[r.error]||"Connexion refusée."};}
+      else{S.token=r.token;try{localStorage.setItem("ffs-token",r.token);}catch(e){}S.tab="planning";S.busy=false;await load();return;}}
+    catch(e){S.msg={k:"crit",t:"Connexion impossible. Vérifiez votre réseau."};}
+    S.busy=false;render();setTimeout(()=>{const el=$("#mat");if(el)el.value=m;},0);return;}
+  if(ev.target.id==="demForm"){const cat=$("#f_cat").value,from=$("#f_from").value,to=$("#f_to").value||from,msg=$("#f_msg").value.trim();
+    if(!cat||!from){S.msg={k:"crit",t:"Choisissez le motif et la date de début."};render();return;}
+    S.busy=true;render();
+    try{const r=await rpc("emp_demande",{p_token:S.token,p_cat:cat,p_from:from,p_to:to,p_motif:msg});
+      if(r.error==="session"){S.busy=false;logout(true);return;}
+      if(r.error){S.msg={k:"crit",t:ERR[r.error]||"Demande refusée."};S.busy=false;render();return;}
+      S.msg={k:"ok",t:"Demande envoyée. Vous serez informé(e) de la réponse ici."};S.tab="demandes";}
+    catch(e){S.msg={k:"crit",t:"Envoi impossible. Vérifiez votre réseau."};}
+    S.busy=false;await load();}
+});
+document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="tab"){S.tab=b.dataset.v;S.msg=null;S.cancelAsk=null;render();window.scrollTo(0,0);}
+  else if(a==="logout")logout(false);
+  else if(a==="wk"){const d=+b.dataset.d;S.week=d===0?weekStart(new Date()):addDays(S.week,d);render();}
+  else if(a==="cancelAsk"){S.cancelAsk=b.dataset.id||null;render();}
+  else if(a==="cancelGo"){try{const r=await rpc("emp_annuler",{p_token:S.token,p_id:b.dataset.id});S.msg=r&&r.ok?{k:"ok",t:"Demande annulée."}:{k:"crit",t:"Cette demande ne peut plus être annulée."};}
+    catch(e){S.msg={k:"crit",t:"Annulation impossible. Vérifiez votre réseau."};}S.cancelAsk=null;await load();}
+});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.token)load();});
+load();
+</script>
+</body>
+</html>

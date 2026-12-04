@@ -198,6 +198,7 @@ dialog::backdrop{background:rgba(10,16,12,.55)}
 .punch.x .t,.punch.x .lbl{text-decoration:line-through}
 .code-show{font-size:56px;font-weight:700;letter-spacing:.12em;font-variant-numeric:tabular-nums;text-align:center;padding:16px;border:2px dashed var(--line);border-radius:14px;margin:12px 0}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:8px 0 18px}
+.demact{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}.demact input{min-width:200px;flex:1}
 .tabs button{border:none;background:none;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted)}
 .tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-color:var(--pine)}
 .hits{border:1px solid var(--line);border-radius:10px;margin-top:6px;overflow:hidden}
@@ -609,7 +610,8 @@ function preserve(root,fn){
   for(const [id,v] of Object.entries(vals)){const el=root.querySelector("#"+CSS.escape(id));if(el&&!el.hasAttribute("data-fresh")){if(el.type==="checkbox")el.checked=v;else el.value=v;}}
   if(fid){const el=root.querySelector("#"+CSS.escape(fid));if(el){el.focus();try{if(sel)el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
 }
-function ensureAlertSub(){if(S.alertSub||!S.db||!(S.isRH||S.role))return;S.alertSub=true;const now=new Date(),wk=dKey(weekStart(now));
+function ensureAlertSub(){if(S.alertSub||!S.db||!(S.isRH||S.role))return;S.alertSub=true;
+  S.db.collection("demandes").onSnapshot(sn=>{const m=new Map();sn.docs.forEach(d=>m.set(d.id,d.data()));S.dem=m;renderAll();},()=>{});const now=new Date(),wk=dKey(weekStart(now));
   S.db.collection("pointages").where("month","==",mKey(now)).onSnapshot(sn=>{const m=new Map();sn.docs.forEach(d=>m.set(d.id,d.data()));S.todayDocs=m;renderAll();},()=>{});
   S.db.doc("plannings/"+wk).onSnapshot(sn=>{S.planToday=new Map(sn.exists?[[wk,sn.data()]]:[]);renderAll();},()=>{});}
 function horsPlanToday(){const out=[],today=dKey(Date.now());if(!S.todayDocs||!(S.isRH||S.role))return out;
@@ -621,7 +623,7 @@ function horsPlanBanner(){if(S.view==="pointage"||S.view==="journee")return "";c
     <div class="misslist">${L.map(x=>`<button data-a="hpOpen" data-id="${esc(x.e.id)}">${esc(empName(x.e))}, ${esc(x.e.equipe||"")}, ${hhmm(x.p.ts)}${x.v?" (prévu : "+esc(planLabel(x.v))+")":""}</button>`).join("")}</div>
     <p style="margin-top:8px"><button class="btn link" data-a="hpHide">Masquer jusqu’à la prochaine alerte</button></p></div>`;}
 function renderNav(){ensureAlertSub();const nHP=horsPlanToday().length;
-  const items=[["pointage","Pointer"]];if(S.me&&S.me.regime==="forfait")items.push(["journee","Ma journée"]);if(S.isRH||S.role)items.push(["equipes","Équipes"+(nHP?` <span class="chip crit" title="Arrivées sans poste prévu aujourd’hui">${nHP}</span>`:"")],["planning","Planning"]);if(S.isRH)items.push(["rh","Ressources humaines"]);
+  const items=[["pointage","Pointer"]];if(S.me&&S.me.regime==="forfait")items.push(["journee","Ma journée"]);if(S.isRH||S.role)items.push(["equipes","Équipes"+(nHP?` <span class="chip crit" title="Arrivées sans poste prévu aujourd’hui">${nHP}</span>`:"")],["planning","Planning"]);if(S.isRH||S.role){const nD=demPending();items.push(["demandes","Demandes"+(nD?` <span class="chip warn" title="Demandes en attente de réponse">${nD}</span>`:"")]);}if(S.isRH)items.push(["rh","Ressources humaines"]);
   $("#nav").innerHTML=items.map(([k,l])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':""}>${l}</a>`).join("");
 }
 function renderNet(){const n=$("#net");if(!n)return;if(S.queueN){n.className="net warn";n.textContent=S.queueN+" pointage"+(S.queueN>1?"s":"")+" en attente d’envoi";}else{n.className="net";n.textContent="";}}
@@ -648,6 +650,7 @@ function viewHtml(){
   if(S.view==="rh")return S.isRH?viewRH():noAccess();
   if(S.view==="journee")return viewJournee();
   if(S.view==="planning")return viewPlanning();
+  if(S.view==="demandes")return (S.isRH||S.role)?viewDemandes():noAccess();
   return viewKiosk();
 }
 function noAccess(){return `<div class="center"><div class="panel" style="max-width:520px"><h2>Accès réservé</h2><p>Cette section est réservée aux responsables d’équipe et aux RH. Demandez aux RH de vous ajouter comme responsable.</p><a class="btn" href="#pointage">Revenir au pointage</a></div></div>`;}
@@ -1501,7 +1504,56 @@ document.addEventListener("change",async e=>{const id=e.target.id;
     catch(err){toast("Échec : "+(err.message||err.code||"erreur"));}return;}if(id==="h_team"){S.hTeam=e.target.value;renderAll();}else if(id==="team"){S.team=e.target.value;renderAll();}else if(id==="onlyAlerts"){S.onlyAlerts=e.target.checked;renderAll();}});
 document.addEventListener("focusin",e=>{if(e.target.id==="rsearch"&&S.user&&!e.target.value)S.user.search("").then(h=>{S.hits=h||[];renderAll();});});
 $("#dlg").addEventListener("close",()=>{S.absFile=null;S.dlgRender=null;S.detail=null;S.cancelId=null;});
-function route(){const h=(location.hash||"").slice(1);S.view=["pointage","equipes","rh","journee","planning"].includes(h)?h:"pointage";closeDlg();clearTimeout(S.k.idle);S.k={phase:"code",code:"",fails:S.k.fails||0,lockUntil:S.k.lockUntil||0};renderAll();
+
+/* ---------- Demandes d’absence (espace salarié) ---------- */
+const DEM_ST={attente:["En attente","warn"],validee:["Acceptée","ok"],refusee:["Refusée","crit"],annulee:["Annulée par le salarié",""]};
+function demVisible(){const out=[];if(!S.dem)return out;for(const [id,d] of S.dem){const e=S.employees.get(d.emp);if(!e||!canPlan(e))continue;out.push({id,d,e});}return out;}
+function demPending(){return demVisible().filter(x=>x.d.status==="attente").length;}
+function demDays(a,b){return Math.round((parseDay(b)-parseDay(a))/DAY)+1;}
+function demPlanInfo(e,d){const pl=new Map([...S.plansX,...S.plans]);let w=0,r=0,a=0,none=0;
+  for(let x=parseDay(d.from);x<=parseDay(d.to);x=addDays(x,1)){const v=rawCell(e.id,dKey(x),pl);if(!v||!v.t||v.t==="0")none++;else if(v.t==="r")r++;else if(v.t==="a")a++;else w++;}
+  const p=[];if(w)p.push(w+" j de travail prévu"+(w>1?"s":""));if(r)p.push(r+" repos");if(a)p.push(a+" déjà en absence");if(none)p.push(none+" non planifié"+(none>1?"s":""));return p.join(", ");}
+function viewDemandes(){
+  if(S.dem==null)return `<h1>Demandes d’absence</h1><p class="muted">Chargement…</p>`;
+  const f=S.demF||"attente",all=demVisible();let L=all;
+  if(f==="attente")L=all.filter(x=>x.d.status==="attente");else if(f==="traitees")L=all.filter(x=>x.d.status!=="attente");
+  L.sort((a,b)=>f==="attente"?String(a.d.from).localeCompare(String(b.d.from)):((b.d.decidedAt||b.d.at||0)-(a.d.decidedAt||a.d.at||0)));
+  const nA=all.filter(x=>x.d.status==="attente").length;
+  if(!S.demPl){S.demPl=true;const ks=all.filter(x=>x.d.status==="attente").flatMap(x=>[x.d.from,x.d.to]).sort();
+    if(ks.length)loadPlans(parseDay(ks[0]),parseDay(ks[ks.length-1])).then(()=>renderAll()).catch(()=>{});}
+  const tabs=[["attente","En attente"+(nA?" ("+nA+")":"")],["traitees","Traitées"],["toutes","Toutes"]];
+  const rows=L.map(({id,d,e})=>{const [lab,cls]=DEM_ST[d.status]||[d.status,""],n=demDays(d.from,d.to);
+    const dates=d.from===d.to?shortDay(d.from):shortDay(d.from)+" → "+shortDay(d.to);
+    const act=d.status==="attente"?`<div class="demact"><input id="dmc_${esc(id)}" type="text" placeholder="Réponse au salarié (facultatif)" maxlength="300">
+        <button class="btn primary" data-a="demOk" data-id="${esc(id)}">Accepter</button><button class="btn danger" data-a="demNo" data-id="${esc(id)}">Refuser</button></div>
+        <span class="small muted">Au planning : ${esc(demPlanInfo(e,d))||"—"}</span>`
+      :`<span class="small muted">${d.status==="annulee"?"":(d.by?"par "+uname(d.by):"")+(d.decidedAt?" le "+frDate(dKey(d.decidedAt)):"")}${d.reponse?" : « "+esc(d.reponse)+" »":""}</span>`;
+    return `<tr><td><button class="btn link" style="padding:0;font-weight:700" data-a="detail" data-id="${esc(e.id)}">${esc(dispName(e))}</button><br><span class="small muted">${esc(e.equipe||"")}</span></td>
+      <td>${esc(ABS[d.cat]||d.cat)}</td><td>${esc(dates)}<br><span class="small muted">${n} jour${n>1?"s":""}</span></td>
+      <td class="small">${d.motif?esc(d.motif):'<span class="muted">—</span>'}</td><td class="small">${d.at?frDate(dKey(d.at)):""}${d.src==="mobile"?'<br><span class="muted">depuis le téléphone</span>':""}</td>
+      <td><span class="chip ${cls}">${esc(lab)}</span></td><td>${act}</td></tr>`;}).join("");
+  return `<h1>Demandes d’absence</h1><p class="muted">Demandes envoyées par les salariés depuis leur espace (<a href="salarie.html" target="_blank" rel="noopener">salarie.html</a>). Une demande acceptée est inscrite comme absence au planning, sauf sur les jours de repos.</p>
+   <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${f===k}" data-a="demF" data-v="${k}">${l}</button>`).join("")}</div>
+   ${L.length?`<div class="tablewrap"><table class="wide"><thead><tr><th>Salarié</th><th>Motif</th><th>Dates</th><th>Message</th><th>Reçue le</th><th>Statut</th><th>Décision</th></tr></thead><tbody>${rows}</tbody></table></div>`
+     :`<div class="panel"><p class="muted" style="margin:0">${f==="attente"?"Aucune demande en attente.":"Aucune demande."}</p></div>`}`;
+}
+Object.assign(ACT,{
+  demF(b){S.demF=b.dataset.v;renderAll();},
+  async demOk(b){const id=b.dataset.id,d=S.dem&&S.dem.get(id),e=d&&S.employees.get(d.emp);if(!d||!e||d.status!=="attente")return;b.disabled=true;
+    const el=document.getElementById("dmc_"+id),com=el?el.value.trim():"";
+    try{const from=parseDay(d.from),to=parseDay(d.to);await loadPlans(from,to);const pl=new Map([...S.plansX,...S.plans]);
+      const list=[];let kept=0;for(let x=new Date(from);x<=to;x=addDays(x,1)){const k=dKey(x),v=rawCell(e.id,k,pl);if(v&&v.t==="r"){kept++;continue;}list.push({e,k,v:{t:"a",cat:d.cat}});}
+      if(list.length)await setCells(list,pl);
+      await S.db.doc("demandes/"+id).update({status:"validee",by:S.uid,decidedAt:Date.now(),reponse:com||null});
+      for(const k of list.map(x=>x.k)){const wk=dKey(weekStart(parseDay(k)));S.plansX.delete(wk);}
+      toast("Demande acceptée : "+list.length+" jour"+(list.length>1?"s":"")+" inscrit"+(list.length>1?"s":"")+" au planning"+(kept?", "+kept+" jour(s) de repos conservé(s)":"")+".");}
+    catch(err){b.disabled=false;toast("Échec : "+(err.message||err.code||"erreur"));}},
+  async demNo(b){const id=b.dataset.id,d=S.dem&&S.dem.get(id);if(!d||d.status!=="attente")return;const el=document.getElementById("dmc_"+id),com=el?el.value.trim():"";
+    if(!com){toast("Indiquez au salarié le motif du refus dans le champ « Réponse ».");if(el)el.focus();return;}b.disabled=true;
+    try{await S.db.doc("demandes/"+id).update({status:"refusee",by:S.uid,decidedAt:Date.now(),reponse:com});toast("Demande refusée.");}
+    catch(err){b.disabled=false;toast("Échec : "+(err.message||err.code||"erreur"));}}
+});
+function route(){const h=(location.hash||"").slice(1);S.view=["pointage","equipes","rh","journee","planning","demandes"].includes(h)?h:"pointage";closeDlg();clearTimeout(S.k.idle);S.k={phase:"code",code:"",fails:S.k.fails||0,lockUntil:S.k.lockUntil||0};renderAll();
   if(S.pendingDetail){S.detail=S.pendingDetail;S.pendingDetail=null;openDlg(detailHtml);}}
 window.addEventListener("hashchange",route);
 setInterval(()=>{const c=document.getElementById("clock");if(c)c.innerHTML=clockHtml();},1000);
