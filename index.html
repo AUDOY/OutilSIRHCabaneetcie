@@ -1563,7 +1563,7 @@ setInterval(flushQueue,30000);
 /* ---------- Démarrage ---------- */
 (async function init(){
   S.week=weekStart(new Date());S.queueN=qRead().length;try{S.sortBy=localStorage.getItem("ffp-sort")||"nom";}catch(e){S.sortBy="nom";}
-  S.view=["pointage","equipes","rh","journee","planning"].includes(location.hash.slice(1))?location.hash.slice(1):"pointage";
+  S.view=["pointage","equipes","rh","journee","planning","demandes"].includes(location.hash.slice(1))?location.hash.slice(1):"pointage";
   renderAll();
   if(!(await sbLogin()))return;
   const [db,user,dl,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("downloads"),claude.use("assets")]);
