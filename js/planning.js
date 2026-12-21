@@ -15,7 +15,7 @@ function planCell(id,k,pl){const v=rawCell(id,k,pl);return v&&v.t&&v.t!=="0"?v:n
 function cleanCell(v){const o={};for(const [a,b] of Object.entries(v))if(b!=null&&a!=="mod")o[a]=b;return o;}
 function planLabel(v){if(!v)return "";if(v.t==="w")return v.s+" – "+v.e;if(v.t==="r")return "Repos";if(v.t==="a")return (ABS[v.cat]||"Absence")+(+v.h?" ("+fmtMin(Math.round(v.h*60))+")":"");if(v.t==="j")return v.v===0.5?"½ journée":"Journée";return "";}
 function cellWork(v){let d=hm2m(v.e)-hm2m(v.s);if(d<=0)d+=1440;return Math.max(0,d-(+v.p||0));}
-function cellPlanName(v){const r=v&&v.rot?rots().find(x=>x.id===v.rot):null;if(r)return rotLabel(r);const t=tplByCode(v&&v.c);return t?tplName(t):"";}
+function cellPlanName(v){if(v&&v.n)return v.n;const r=v&&v.rot?rots().find(x=>x.id===v.rot):null;if(r)return rotLabel(r);const t=tplByCode(v&&v.c);return t?tplName(t):"";}
 function brShort(br){return (br||[]).map(b=>(/15/.test(b.n)?"P ":"R ")+(b.t==="fl"||!b.a?"libre":b.a+"–"+b.b)).join(" · ");}
 function affOn(k){const v=(S.settings||{})[k];return v===undefined?DEF[k]===true:v===true;}
 function chipFor(v,team){if(!v)return "";if(v.t==="w"){const t=tplByCode(v.c),br=cellBr(v),bt=brText(br),nm=cellPlanName(v);
