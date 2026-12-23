@@ -3,7 +3,7 @@
 Outil de gestion RH de Cabane & Cie / Fungy Family : planning, pointage, contrôle des absences et variables de paie.
 
 - **Interface** : deux pages (`index.html` et `salarie.html`), leurs styles dans `css/` et leur code dans `js/`, publiées avec GitHub Pages.
-- **Données** : projet Supabase `imshktitkfqtszpuwcwf` (région eu-west-1).
+- **Données** : projet Supabase « Cabane RH Fr » `pbxmhdpbjdvqnhglfwfj` (région eu-west-3, Paris), séparé du projet GMAO depuis le 23/12/2026.
 
 ## Contenu du dépôt
 

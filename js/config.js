@@ -5,5 +5,5 @@
    (Supabase > Project Settings > API : « Project URL » et clé « anon public »).
    La clé anon est publique par conception : la sécurité repose sur les règles RLS.
    ========================================================================== */
-const SUPABASE_URL="https://imshktitkfqtszpuwcwf.supabase.co";
-const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imltc2hrdGl0a2ZxdHN6cHV3Y3dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5OTQ1NTksImV4cCI6MjEwNjU3MDU1OX0.MqaqZaoTxsImFAsGPeiPBR2GwQKuC23-MH_cb4PkH0Q";
+const SUPABASE_URL="https://pbxmhdpbjdvqnhglfwfj.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBieG1oZHBiamR2cW5oZ2xmd2ZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MzM2MjcsImV4cCI6MjExMzUwOTYyN30.Aqsd1Jl2_BbHDxHwpNM5Pi5TTtiAZPvSrQOs2cEHihM";
